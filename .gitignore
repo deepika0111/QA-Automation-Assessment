@@ -1,0 +1,19 @@
+
+# Build output
+**/bin/
+**/obj/
+
+# Allure generated files
+allure-report/
+allure-results/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Test results
+TestResults/
+
+# IDE files
+.idea/
