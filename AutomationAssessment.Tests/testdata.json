@@ -1,0 +1,37 @@
+
+{
+  "BaseUrl": "https://www.automationexercise.com/",
+  "WaitTime": 15000,
+  "ExpectedTitle": "Automation Exercise",
+
+  "ProductsPagePath": "/products",
+  "CartPagePath": "/view_cart",
+
+  "SearchKeyword": "Blue Top",
+  "ProductsToAdd": [
+    "Blue Top"
+  ],
+
+  "SearchProductSelector": "#search_product",
+  "SearchButtonSelector": "#submit_search",
+  "ProductInfoSelector": ".productinfo p",
+  "AddToCartSelector": "a.add-to-cart",
+  "CartInfoSelector": "#cart_info",
+
+  "ExpectedSearchHeading": "Searched Products",
+  "ExpectedCartText": "Blue Top",
+
+  "ApiBaseUrl": "https://www.automationexercise.com",
+  "ProductsListEndpoint": "/api/productsList",
+  "SearchProductEndpoint": "/api/searchProduct",
+
+  "ApiExpectedStatusCode": 200,
+  "ApiNegativeExpectedStatusCode": 400,
+
+  "ApiProductsExpectedText": "products",
+  "ApiSearchExpectedText": "Blue Top",
+  "ApiNegativeExpectedMessage": "search_product parameter is missing",
+
+  "ApiSearchParameterName": "search_product",
+  "ApiSearchParameterValue": "Blue Top"
+}

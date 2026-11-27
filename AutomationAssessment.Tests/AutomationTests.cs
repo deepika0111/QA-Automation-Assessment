@@ -1,4 +1,5 @@
-﻿using Microsoft.Playwright;
+﻿
+using Microsoft.Playwright;
 using NUnit.Framework;
 using RestSharp;
 using System.Text.Json;
@@ -8,169 +9,374 @@ using Allure.Net.Commons;
 namespace AutomationAssessment.Tests;
 
 [AllureNUnit]
-public class AutomationTests{
+public class AutomationTests
+{
+    private TestDataConfig _testData = null!;
+
+    [SetUp]
+    public void Setup()
+    {
+        _testData = TestDataReader.LoadTestData();
+    }
+
+    // ==================================================
+    // UI TEST 1 - OPEN HOME PAGE
+    // ==================================================
+
     [Test]
     public async Task OpenHomePage()
     {
         using var playwright = await Playwright.CreateAsync();
 
-        var browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions
+        var browser = await playwright.Chromium.LaunchAsync(
+            new BrowserTypeLaunchOptions
+            {
+                Headless = false
+            });
+
+        try
         {
-            Headless = false
-        });
+            var page = await browser.NewPageAsync();
 
-        var page = await browser.NewPageAsync();
+            page.SetDefaultTimeout(_testData.WaitTime);
+            page.SetDefaultNavigationTimeout(_testData.WaitTime);
 
-        await page.GotoAsync("https://www.automationexercise.com/");
+            await AllureApi.Step("Open home page", async () =>
+            {
+                await page.GotoAsync(
+                    _testData.BaseUrl,
+                    new PageGotoOptions
+                    {
+                        WaitUntil = WaitUntilState.DOMContentLoaded,
+                        Timeout = _testData.WaitTime
+                    });
+            });
 
-        await page.WaitForTimeoutAsync(5000);
+            await AllureApi.Step("Validate page title", async () =>
+            {
+                var pageTitle = await page.TitleAsync();
 
-        var pageTitle = await page.TitleAsync();
-
-        Assert.That(pageTitle, Does.Contain("Automation Exercise"));
-
-        await browser.CloseAsync();
+                Assert.That(
+                    pageTitle,
+                    Does.Contain(_testData.ExpectedTitle));
+            });
+        }
+        finally
+        {
+            await browser.CloseAsync();
+        }
     }
+
+    // ==================================================
+    // UI TEST 2 - SEARCH FOR BLUE TOP
+    // ==================================================
 
     [Test]
     public async Task SearchForBlueTop()
     {
         using var playwright = await Playwright.CreateAsync();
 
-        var browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions
+        var browser = await playwright.Chromium.LaunchAsync(
+            new BrowserTypeLaunchOptions
+            {
+                Headless = false
+            });
+
+        try
         {
-            Headless = false
-        });
+            var page = await browser.NewPageAsync();
 
-        var page = await browser.NewPageAsync();
+            page.SetDefaultTimeout(_testData.WaitTime);
+            page.SetDefaultNavigationTimeout(_testData.WaitTime);
 
-        await page.GotoAsync("https://www.automationexercise.com/");
+            await AllureApi.Step("Open home page", async () =>
+            {
+                await page.GotoAsync(
+                    _testData.BaseUrl,
+                    new PageGotoOptions
+                    {
+                        WaitUntil = WaitUntilState.DOMContentLoaded,
+                        Timeout = _testData.WaitTime
+                    });
+            });
 
-        await page.WaitForTimeoutAsync(5000);
+            await AllureApi.Step("Navigate to products page", async () =>
+            {
+                await page.Locator(
+                    $"a[href='{_testData.ProductsPagePath}']")
+                    .ClickAsync();
+            });
 
-        await page.Locator("a[href='/products']").ClickAsync();
+            await AllureApi.Step("Search for Blue Top", async () =>
+            {
+                await page.Locator(
+                    _testData.SearchProductSelector)
+                    .FillAsync(_testData.SearchKeyword);
 
-        await page.Locator("#search_product").FillAsync("Blue Top");
+                await page.Locator(
+                    _testData.SearchButtonSelector)
+                    .ClickAsync();
 
-        await page.Locator("#submit_search").ClickAsync();
+                await page.GetByText(
+                    _testData.ExpectedSearchHeading)
+                    .WaitForAsync();
+            });
 
-        await page.GetByText("Searched Products").WaitForAsync();
+            await AllureApi.Step("Validate search results", async () =>
+            {
+                var searchResults = await page.Locator(
+                    _testData.ProductInfoSelector)
+                    .AllTextContentsAsync();
 
-        var searchResult = await page.Locator(".productinfo p")
-            .AllTextContentsAsync();
+                Console.WriteLine("Search results:");
 
-        Assert.That(searchResult, Does.Contain("Blue Top"));
+                foreach (var result in searchResults)
+                {
+                    Console.WriteLine(result);
+                }
 
-        await browser.CloseAsync();
+                Assert.That(
+                    searchResults,
+                    Does.Contain(_testData.ExpectedCartText));
+            });
+        }
+        finally
+        {
+            await browser.CloseAsync();
+        }
     }
-   
-[Test]
-public async Task AddBlueTopToCart()
-{
-    using var playwright = await Playwright.CreateAsync();
 
-    var browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions
+    // ==================================================
+    // UI TEST 3 - SEARCH BLUE TOP AND ADD TO CART
+    // ==================================================
+
+    [Test]
+    public async Task AddBlueTopToCart()
     {
-        Headless = false
-    });
+        using var playwright = await Playwright.CreateAsync();
 
-    var page = await browser.NewPageAsync();
+        var browser = await playwright.Chromium.LaunchAsync(
+            new BrowserTypeLaunchOptions
+            {
+                Headless = false
+            });
 
-    await AllureApi.Step("Open Automation Exercise website", async () =>
+        try
+        {
+            var page = await browser.NewPageAsync();
+
+            page.SetDefaultTimeout(_testData.WaitTime);
+            page.SetDefaultNavigationTimeout(_testData.WaitTime);
+
+            await AllureApi.Step("Open home page", async () =>
+            {
+                await page.GotoAsync(
+                    _testData.BaseUrl,
+                    new PageGotoOptions
+                    {
+                        WaitUntil = WaitUntilState.DOMContentLoaded,
+                        Timeout = _testData.WaitTime
+                    });
+            });
+
+            await AllureApi.Step("Navigate to products page", async () =>
+            {
+                await page.Locator(
+                    $"a[href='{_testData.ProductsPagePath}']")
+                    .ClickAsync();
+            });
+
+            await AllureApi.Step("Search for Blue Top", async () =>
+            {
+                await page.Locator(
+                    _testData.SearchProductSelector)
+                    .FillAsync(_testData.SearchKeyword);
+
+                await page.Locator(
+                    _testData.SearchButtonSelector)
+                    .ClickAsync();
+
+                await page.GetByText(
+                    _testData.ExpectedSearchHeading)
+                    .WaitForAsync();
+            });
+
+            await AllureApi.Step("Find Blue Top and add to cart", async () =>
+            {
+                var productCards = page.Locator(".productinfo");
+
+                var productCount = await productCards.CountAsync();
+
+                bool productFound = false;
+
+                for (int i = 0; i < productCount; i++)
+                {
+                    var productCard = productCards.Nth(i);
+
+                    var productName = await productCard
+                        .Locator("p")
+                        .InnerTextAsync();
+
+                    productName = productName.Trim();
+
+                    Console.WriteLine(
+                        $"Checking product: {productName}");
+
+                    if (productName.Equals(
+                        _testData.SearchKeyword,
+                        StringComparison.OrdinalIgnoreCase))
+                    {
+                        Console.WriteLine(
+                            $"Exact product found: {productName}");
+
+                        await productCard
+                            .Locator(_testData.AddToCartSelector)
+                            .ClickAsync();
+
+                        await page.GetByText("View Cart")
+                            .WaitForAsync();
+
+                        productFound = true;
+
+                        break;
+                    }
+                }
+
+                Assert.That(
+                    productFound,
+                    Is.True,
+                    $"Product '{_testData.SearchKeyword}' was not found.");
+            });
+
+            await AllureApi.Step("Open cart", async () =>
+            {
+                await page.GetByText("View Cart")
+                    .ClickAsync();
+
+                await page.WaitForURLAsync(
+                    $"**{_testData.CartPagePath}");
+            });
+
+            await AllureApi.Step("Verify Blue Top in cart", async () =>
+            {
+                var cart = page.Locator(
+                    _testData.CartInfoSelector);
+
+                await cart.WaitForAsync();
+
+                var cartText = await cart.InnerTextAsync();
+
+                Console.WriteLine(
+                    "Cart contents: " + cartText);
+
+                Assert.That(
+                    cartText,
+                    Does.Contain(_testData.ExpectedCartText));
+            });
+        }
+        finally
+        {
+            await browser.CloseAsync();
+        }
+    }
+
+    // ==================================================
+    // API TEST 1 - GET PRODUCTS LIST
+    // ==================================================
+
+    [Test]
+    public async Task GetProductsListAPI()
     {
-        await page.GotoAsync("https://www.automationexercise.com/");
-        await page.WaitForTimeoutAsync(5000);
-    });
+        var client = new RestClient(_testData.ApiBaseUrl);
 
-    await AllureApi.Step("Navigate to Products page", async () =>
+        var request = new RestRequest(
+            _testData.ProductsListEndpoint,
+            Method.Get);
+
+        var response = await client.ExecuteAsync(request);
+
+        Assert.That(
+            (int)response.StatusCode,
+            Is.EqualTo(_testData.ApiExpectedStatusCode));
+
+        Assert.That(
+            response.Content,
+            Does.Contain(_testData.ApiProductsExpectedText));
+    }
+
+    // ==================================================
+    // API TEST 2 - SEARCH PRODUCT
+    // ==================================================
+
+    [Test]
+    public async Task SearchProductAPI()
     {
-        await page.Locator("a[href='/products']").ClickAsync();
-    });
+        var client = new RestClient(_testData.ApiBaseUrl);
 
-    await AllureApi.Step("Search for Blue Top", async () =>
+        var request = new RestRequest(
+            _testData.SearchProductEndpoint,
+            Method.Post);
+
+        request.AddParameter(
+            _testData.ApiSearchParameterName,
+            _testData.ApiSearchParameterValue);
+
+        var response = await client.ExecuteAsync(request);
+
+        Assert.That(
+            (int)response.StatusCode,
+            Is.EqualTo(_testData.ApiExpectedStatusCode));
+
+        Assert.That(
+            response.Content,
+            Does.Contain(_testData.ApiSearchExpectedText));
+    }
+
+    // ==================================================
+    // API TEST 3 - NEGATIVE SEARCH
+    // ==================================================
+
+    [Test]
+    public async Task SearchProductAPINegative()
     {
-        await page.Locator("#search_product").FillAsync("Blue Top");
-        await page.Locator("#submit_search").ClickAsync();
-        await page.GetByText("Searched Products").WaitForAsync();
-    });
+        var client = new RestClient(_testData.ApiBaseUrl);
 
-    await AllureApi.Step("Add Blue Top to cart", async () =>
-    {
-        await page.Locator(".productinfo:has-text('Blue Top') a.add-to-cart")
-            .ClickAsync();
-        await page.GetByText("View Cart").WaitForAsync();
-    });
+        var request = new RestRequest(
+            _testData.SearchProductEndpoint,
+            Method.Post);
 
-    await AllureApi.Step("Open cart", async () =>
-    {
-        await page.GetByText("View Cart").ClickAsync();
-        await page.WaitForURLAsync("**/view_cart");
-    });
+        // Intentionally do not add the search parameter
 
-    await AllureApi.Step("Verify Blue Top is present in cart", async () =>
-    {
-        var cart = page.Locator("#cart_info");
-        await cart.WaitForAsync();
+        var response = await client.ExecuteAsync(request);
 
-        var cartText = await cart.InnerTextAsync();
+        // Validate HTTP status code
+        Assert.That(
+            (int)response.StatusCode,
+            Is.EqualTo(_testData.ApiExpectedStatusCode));
 
-        Console.WriteLine("Cart contents: " + cartText);
+        Assert.That(
+            response.Content,
+            Is.Not.Null.And.Not.Empty);
 
-        Assert.That(cartText, Does.Contain("Blue Top"));
-    });
+        var jsonResponse = JsonDocument.Parse(
+            response.Content!);
 
-    await browser.CloseAsync();
-}
+        var responseCode = jsonResponse.RootElement
+            .GetProperty("responseCode")
+            .GetInt32();
 
-[Test]
-public async Task GetProductsListAPI()
-{
-    var client = new RestClient("https://www.automationexercise.com");
+        var message = jsonResponse.RootElement
+            .GetProperty("message")
+            .GetString();
 
-    var request = new RestRequest("/api/productsList", Method.Get);
+        // Validate API response code
+        Assert.That(
+            responseCode,
+            Is.EqualTo(_testData.ApiNegativeExpectedStatusCode));
 
-    var response = await client.ExecuteAsync(request);
-
-    Assert.That(response.StatusCode, Is.EqualTo(System.Net.HttpStatusCode.OK));
-
-    Assert.That(response.Content, Does.Contain("products"));
-}
-[Test]
-public async Task SearchProductAPI()
-{
-    var client = new RestClient("https://www.automationexercise.com");
-
-    var request = new RestRequest("/api/searchProduct", Method.Post);
-
-    request.AddParameter("search_product", "Blue Top");
-
-    var response = await client.ExecuteAsync(request);
-
-    Assert.That(response.StatusCode, Is.EqualTo(System.Net.HttpStatusCode.OK));
-
-    Assert.That(response.Content, Does.Contain("Blue Top"));
-}
-[Test]
-public async Task SearchProductAPINegative()
-{
-    var client = new RestClient("https://www.automationexercise.com");
-
-    var request = new RestRequest("/api/searchProduct", Method.Post);
-
-    var response = await client.ExecuteAsync(request);
-
-    var jsonResponse = JsonDocument.Parse(response.Content!);
-
-    var responseCode = jsonResponse.RootElement
-        .GetProperty("responseCode")
-        .GetInt32();
-
-    var message = jsonResponse.RootElement
-        .GetProperty("message")
-        .GetString();
-
-    Assert.That(responseCode, Is.EqualTo(400));
-
-    Assert.That(message, Does.Contain("search_product parameter is missing"));
-}
+        // Validate API error message
+        Assert.That(
+            message,
+            Does.Contain(_testData.ApiNegativeExpectedMessage));
+    }
 }

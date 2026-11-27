@@ -103,4 +103,4 @@ All 6 test cases passed in the latest verified execution.
 
 ## Author
 
-QA Automation Assessment Project
+QA Automation Assessment Project.

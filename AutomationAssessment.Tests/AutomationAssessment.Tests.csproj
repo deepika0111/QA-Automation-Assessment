@@ -22,4 +22,12 @@
     <Using Include="NUnit.Framework" />
   </ItemGroup>
 
+
+<ItemGroup>
+  <None Update="testdata.json">
+    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+  </None>
+</ItemGroup>
+
+
 </Project>
