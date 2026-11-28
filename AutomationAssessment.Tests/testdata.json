@@ -4,34 +4,48 @@
   "WaitTime": 15000,
   "ExpectedTitle": "Automation Exercise",
 
-  "ProductsPagePath": "/products",
-  "CartPagePath": "/view_cart",
-
-  "SearchKeyword": "Blue Top",
-  "ProductsToAdd": [
-    "Blue Top"
-  ],
-
+  "ProductsPageSelector": "a[href='/products']",
   "SearchProductSelector": "#search_product",
   "SearchButtonSelector": "#submit_search",
-  "ProductInfoSelector": ".productinfo p",
-  "AddToCartSelector": "a.add-to-cart",
-  "CartInfoSelector": "#cart_info",
-
+  "SearchKeyword": "Blue Top",
   "ExpectedSearchHeading": "Searched Products",
-  "ExpectedCartText": "Blue Top",
+  "BlueTopCardSelector": ".product-image-wrapper",
+  "AddToCartSelector": "a.add-to-cart",
+
+  "CartConfirmationSelector": "#cartModal",
+  "CartConfirmationText": "Added!",
+  "ViewCartSelector": "#cartModal a[href='/view_cart']",
+  "CartPageUrl": "**/view_cart",
+  "CartPageSelector": "#cart_info",
+  "ExpectedCartProduct": "Blue Top",
+
+  "HomePageTitleMessage": "Home page title validation failed.",
+  "SearchProductMessage": "Blue Top was not found in search results.",
+  "CartDialogMessage": "Add to cart confirmation dialog was not displayed.",
+  "CartProductMessage": "Blue Top was not found in the cart.",
+
+  "HomePageSuccessMessage": "VALIDATION PASSED: Home page title is '{0}'.",
+  "SearchProductSuccessMessage": "VALIDATION PASSED: Product '{0}' is visible in search results.",
+  "CartDialogSuccessMessage": "VALIDATION PASSED: Add to cart confirmation message is '{0}'.",
+  "CartSuccessMessage": "VALIDATION PASSED: Product '{0}' is present in the cart.",
 
   "ApiBaseUrl": "https://www.automationexercise.com",
-  "ProductsListEndpoint": "/api/productsList",
-  "SearchProductEndpoint": "/api/searchProduct",
-
+  "GetProductsEndpoint": "/api/productsList",
+  "SearchProductsEndpoint": "/api/searchProduct",
   "ApiExpectedStatusCode": 200,
-  "ApiNegativeExpectedStatusCode": 400,
+  "ApiExpectedResponseCode": "\"responseCode\": 200",
+  "ApiSearchParameter": "search_product",
+  "ApiSearchValue": "Blue Top",
+  "ApiExpectedProduct": "Blue Top",
 
-  "ApiProductsExpectedText": "products",
-  "ApiSearchExpectedText": "Blue Top",
-  "ApiNegativeExpectedMessage": "search_product parameter is missing",
+  "NegativeExpectedResponseCode": "\"responseCode\": 400",
+  "NegativeExpectedMessage": "search_product parameter is missing in POST request.",
 
-  "ApiSearchParameterName": "search_product",
-  "ApiSearchParameterValue": "Blue Top"
+  "GetApiFailureMessage": "GET products list API validation failed.",
+  "PostApiFailureMessage": "POST search product API validation failed.",
+  "NegativeApiFailureMessage": "Negative POST search API validation failed.",
+
+  "GetApiSuccessMessage": "VALIDATION PASSED: GET Products List API returned status code '{0}' and product list was received successfully.",
+  "PostApiSuccessMessage": "VALIDATION PASSED: POST search API returned product '{0}'.",
+  "NegativeApiSuccessMessage": "VALIDATION PASSED: Negative POST API returned the expected error message."
 }
