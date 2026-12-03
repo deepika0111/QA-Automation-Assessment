@@ -93,7 +93,7 @@ allure.cmd open "allure-report"
 
 ## Test Execution Results
 
-The current test suite contains **6 automated test cases** covering UI and API functionality.
+The current test suite contains **4 automated test cases** covering UI and API functionality.
 
 All 6 test cases passed in the latest verified execution.
 
